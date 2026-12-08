@@ -1,4 +1,4 @@
-# RandomNeuralPapers2
+# LinearizedNeuralNetworkPaper
 
 Code for [Solving High-Dimensional PDEs Using Linearized Neural Networks](https://arxiv.org/abs/2601.11771).
 

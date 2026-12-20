@@ -62,7 +62,7 @@ LinearizedNeuralNetworkPaper/
 │   │   │   ├── run_figure5_original.py         # Figure 5
 │   │   │   ├── condition_number_relu/          # Figures 3–4 results
 │   │   │   ├── results_relu_L2/                # Figures 1–2 and 19–20 results and plots
-│   │   │   │   └── figure1/
+│   │   │   │   └── figure1/                    # Verified 1D and 2D reruns for Figure 1
 │   │   │   ├── results_relu_variational_ls/    # Figure 5 results
 │   │   │   └── *.ipynb
 │   │   └── tanh/                               # Tanh experiments
@@ -125,7 +125,7 @@ In a working torch environment these scripts run as-is (1D and 2D). Results and 
 | 9 (1D) | $\sin(m\pi x)$ on $[-1,1]$ | 4, 8, 16, 32, 64, 128, 256 | 1,024 intervals, 5 points per interval | 0–139 |
 | 10 (2D) | $\sin(m\pi x_1)\sin(m\pi x_2)$ on $[-1,1]^2$ | 8, 16, 32, 64, 128, 256, 512, 1024 | $100^2$ cells, 3 points per axis per cell | 0–159 |
 
-**Figure 10 quadrature.** The script, [original notebook](code/L2Fitting/tanh/L2FittingRFMVariational.ipynb) and all three saved 2D archives use order 3. The manuscript currently lists order 5 in §4.2.1.
+**Figure 10 quadrature.** Section 4.2.1 of the revised manuscript, the script, the [original notebook](code/L2Fitting/tanh/L2FittingRFMVariational.ipynb) and all three saved 2D archives use three Gauss points per axis in each of $100^2$ cells.
 
 **Trials and seeds.** Each plotted point is the arithmetic mean of five independent $L^2$ errors. For each dimension and frequency $m$, the seed counter restarts at 0. The script loops over $R$ and then $n$ in the order shown above, using five consecutive seeds per pair. Each seed initializes both NumPy and PyTorch.
 
@@ -167,7 +167,7 @@ python "$run/L2minimizationVariational1d2dRFM.py"
 | 11 (1D) | $\sin(m\pi x)$ | 1,024 points on $[-1,1]$ | 1,024 intervals, 5 points per interval | 4–1,024 | 0–179 |
 | 12 (2D) | $\sin(m\pi x_1)\sin(m\pi x_2)$ | $50\times50$ points on $[-1,1]^2$ | $100^2$ cells, 3 points per axis per cell | 4–2,048 | 0–199 |
 
-Both collocation grids include the boundary. Figure 12 keeps all 2,500 fitting points and evaluates the error at 90,000 Gauss points (`Nx=100`, `order=3`), matching Figure 10. The [original Figure 12 results](code/L2Fitting/tanh/data/backup_figure12_Nx50/) used $50^2$ cells for error evaluation. The backup contains the three original arrays and both copies of the original PNG.
+Both collocation grids include the boundary. Figure 12 keeps all 2,500 fitting points and evaluates the error at 90,000 Gauss points (`Nx=100`, `order=3`), as specified in §4.2.2. The [manuscript plot](reluk_numerical_paper/figure/ELM_2d_l2reg.png) uses this updated evaluation. The [original Figure 12 results](code/L2Fitting/tanh/data/backup_figure12_Nx50/) used $50^2$ cells for error evaluation. The backup contains the three original arrays and both copies of the original PNG.
 
 **Trials and seeds.** Each plotted value is the arithmetic mean of five independent $L^2$ errors. For each dimension and frequency $m$, the script resets the seed counter to 0, loops over increasing $R$ and then increasing $n$, and assigns five consecutive seeds to each pair. Each seed initializes NumPy and PyTorch.
 
@@ -202,7 +202,7 @@ CUDA_VISIBLE_DEVICES="" python "$run/l2regression1d2dRFM.py"
 
 ### Tables 8 and 9 — Condition numbers of tanh mass matrices (§4.2.3)
 
-Both tables use **uniform random initialization with $R=4$** for the rerun. For each width $n\in\{4,8,16,32\}$, sample the hidden weights and biases independently from $[-4,4]^{d+1}$. The quadrature rules match Figures 9 and 10.
+Both tables use **uniform random initialization with $R=4$**. For each width $n\in\{4,8,16,32\}$, sample the hidden weights and biases independently from $[-4,4]^{d+1}$. The quadrature rules match Figures 9 and 10.
 
 | Table | Domain | Piecewise Gauss quadrature |
 |---|---|---|
@@ -211,14 +211,14 @@ Both tables use **uniform random initialization with $R=4$** for the rerun. For 
 
 For every dimension and width, the script resets the NumPy and PyTorch seeds to 0, 1, 2, 3 and 4 in turn before constructing each network. It assembles the mass matrix $M=\Phi^\top W\Phi$ in double precision on the CPU, where $\Phi$ contains the tanh feature values and $W$ contains the quadrature weights. Each entry below is the **arithmetic mean of five condition numbers**, each computed with `numpy.linalg.cond(M)` in the 2-norm.
 
-**Results of the $R=4$ rerun.** The original random draws could not be verified. These values differ from those in the accepted manuscript. The largest condition numbers are sensitive to floating-point roundoff and may vary across numerical libraries.
+**Reproducing the revised tables.** Select `R=4` in [`comparison.csv`](code/Tables8_9/run_xoclin_k/comparison.csv) and round the `mean` column to two significant figures. All eight entries match the revised manuscript. The `paper` column contains the earlier manuscript values. The largest condition numbers are sensitive to floating-point roundoff and may vary across numerical libraries.
 
 | Neurons $n$ | Table 8 (1D) | Table 9 (2D) |
 |---:|---:|---:|
-| 4 | 7.41e+06 | 7.63e+01 |
-| 8 | 1.44e+13 | 2.23e+05 |
-| 16 | 2.02e+16 | 2.92e+07 |
-| 32 | 8.06e+17 | 4.37e+08 |
+| 4 | 7.4e+06 | 7.6e+01 |
+| 8 | 1.4e+13 | 2.2e+05 |
+| 16 | 2.0e+16 | 2.9e+07 |
+| 32 | 8.1e+17 | 4.4e+08 |
 
 **Rerun from the repository root.** [`run_sweep.py`](code/Tables8_9/run_sweep.py) uses the [mass-matrix assembly routine](code/L2Fitting/tanh/L2minimizationVariational1d2dRFM.py) and [initialization and quadrature helpers](code/utils_quad_init.py). It evaluates $R\in\{1,2,4,8\}$ and writes each rerun to a new `code/Tables8_9/run_*/` directory. The script prints this path and leaves the supplied results unchanged.
 
@@ -228,7 +228,7 @@ python code/Tables8_9/run_sweep.py
 
 **Saved results.** The [supplied run](code/Tables8_9/run_xoclin_k/) contains four files.
 
-- In [`comparison.csv`](code/Tables8_9/run_xoclin_k/comparison.csv), select rows with `R=4` and read the `mean` column for each table and width. The `paper` column records the earlier manuscript values.
+- [`comparison.csv`](code/Tables8_9/run_xoclin_k/comparison.csv) summarizes the five trials for each dimension, radius and width.
 - [`trials.csv`](code/Tables8_9/run_xoclin_k/trials.csv) contains each seed's `cond_mass`.
 - [`matrices_and_features.npz`](code/Tables8_9/run_xoclin_k/matrices_and_features.npz) stores the matrices, hidden weights and biases.
 - [`scores.csv`](code/Tables8_9/run_xoclin_k/scores.csv) compares the mean and median at each radius with the earlier manuscript values.
@@ -241,6 +241,8 @@ python code/Tables8_9/run_sweep.py
 |---|---|---|---|---|
 | 13 and 15 (1D) | $\sin(m\pi x)$ | 1,024 points on $[-1,1]$ | 4–1,024 | 1,024 intervals, 5 points per interval |
 | 14 and 16 (2D) | $\sin(m\pi x_1)\sin(m\pi x_2)$ | $50\times50$ points on $[-1,1]^2$ | 4–2,048 | $50^2$ cells, 3 points per axis per cell |
+
+Figures 14 and 16 use order 3 on $50^2$ cells, as specified in §4.2.4. Figures 10 and 12 use the same order on a finer grid of $100^2$ cells.
 
 **Hidden parameters.** The [initialization routines](code/utils_quad_init.py) set all weights and biases deterministically.
 
@@ -292,7 +294,9 @@ The [original notebook](code/L2Fitting/tanh/l2regression-nd-tanh-petrushev.ipynb
 
 [`run_figure21.py`](code/L2Fitting/tanh/run_figure21.py) runs independently with NumPy, PyTorch and Matplotlib. It computes the 128 singular values of $A=W^{1/2}\Phi$, where $\Phi_{ij}=\tanh(\omega_j x_i+b_j)$. The diagonal of $W$ contains the Gauss–Legendre weights for 1,024 equal intervals on $[0,1]$ with three points each. The resulting matrix has 3,072 rows and 128 columns.
 
-**Which initialization?** The [original PNG](reluk_numerical_paper/figure/l2-tanh1d-PetrushevR8-svd-n128.png) is embedded in the [notebook](code/L2Fitting/tanh/L2FittingRFMVariational.ipynb) under `compute_singular_values`. The paper caption names Petrushev’s scheme, but the active notebook code draws each weight and bias independently from the uniform distribution on $[-8,8]$. The original random seed was not recorded. The [new plot](code/L2Fitting/tanh/data/figure21/figure21_uniform.png) uses PyTorch seed 0 and follows the active code. It shows the second draw at width 128 after two draws at each preceding width (4, 8, 16, 32 and 64). The singular values are unnormalized and come from a single realization.
+**Initialization.** The revised caption and the [original notebook](code/L2Fitting/tanh/L2FittingRFMVariational.ipynb) (`compute_singular_values`) specify independent uniform draws of the hidden weights and biases on $[-8,8]$. The [manuscript PNG](reluk_numerical_paper/figure/l2-tanh1d-PetrushevR8-svd-n128.png) retains its historical filename containing `Petrushev`. The original seed was not recorded.
+
+**Seeded rerun.** The [seed-0 plot](code/L2Fitting/tanh/data/figure21/figure21_uniform.png) illustrates the same sampling scheme with a reproducible draw. The script takes two draws at each width (4, 8, 16, 32, 64 and 128) and plots the unnormalized singular values for the second draw at width 128. Individual singular values can differ from the manuscript figure.
 
 The [rerun archive](code/L2Fitting/tanh/data/figure21/figure21_uniform.npz) stores the spectrum, sampled weights and biases, quadrature points and weights, seed and configuration. From the repository root, either command creates a fresh `figure21_*` directory in the current working directory.
 
@@ -342,7 +346,33 @@ The first two scripts write `.npz` files to `results_relu/`. The plotting script
 
 The code assembles the mass matrix in double precision. It uses `torch.linalg.solve` in 1D–5D and `torch.linalg.lstsq` with the SVD driver `gelsd` on the assembled system in 6D.
 
-**To redraw Figure 1**, run the variational plotting command below. It writes `L2_convergence_vs_neurons_relu2.png` in `results_relu_L2/`. It reads the verified 1D and 2D reruns from [`figure1/`](code/L2Fitting/reluk/results_relu_L2/figure1/) and the original 3D–6D arrays from [`results_relu_L2/`](code/L2Fitting/reluk/results_relu_L2/). The original 1D and 2D arrays remain in the parent folder.
+**Which data reproduce Figure 1?** The [manuscript figure](reluk_numerical_paper/figure/L2_convergence_vs_neurons_relu2.png) uses the six original `L2minimization-{d}d-relu2.npz` files in [`results_relu_L2/`](code/L2Fitting/reluk/results_relu_L2/). The [plotting script](code/L2Fitting/reluk/results_relu_L2/plot_variational_convergence_relu_k.py) defaults to the verified reruns in [`figure1/`](code/L2Fitting/reluk/results_relu_L2/figure1/) for 1D and 2D. Both versions use the same 3D–6D arrays.
+
+| Selected point | Manuscript $L^2$ error | Verified rerun $L^2$ error |
+|---|---:|---:|
+| 1D, $n=34$ | 4.602e−06 | 7.579e−06 |
+| 2D, $n=402$ | 1.666e−04 | 1.574e−04 |
+
+**Redraw both versions from saved data.** Run this block from the repository root with NumPy and Matplotlib. The script reads the 1D and 2D ReLU² arrays from a `figure1/` subfolder and writes both ReLU and ReLU² plots beside the script. These commands prepare separate copies so the supplied plots and arrays stay unchanged.
+
+```bash
+src=code/L2Fitting/reluk/results_relu_L2
+plots=$(mktemp -d ./figure1_plots_XXXXXX)
+for version in manuscript rerun; do
+    dest="$plots/$version"
+    mkdir -p "$dest/figure1"
+    cp "$src/plot_variational_convergence_relu_k.py" "$src"/L2minimization-*d-relu[12].npz "$dest/"
+    inputs="$src"
+    if [ "$version" = rerun ]; then
+        inputs="$src/figure1"
+    fi
+    cp "$inputs"/L2minimization-[12]d-relu2.npz "$dest/figure1/"
+    MPLBACKEND=Agg python "$dest/plot_variational_convergence_relu_k.py"
+done
+echo "$plots"
+```
+
+Compare `L2_convergence_vs_neurons_relu2.png` in `$plots/manuscript/` and `$plots/rerun/`. The first uses the original data in all six panels. The second uses the plotting script’s default data selection.
 
 **To recompute the errors**, run `python L2minimization-nd.py` as shown above with the default `relu_k = 2`. Only 1D and 2D were rerun for verification. Ill-conditioned matrices can make the errors sensitive to floating-point summation order. The 3D–6D runs have no recorded random seeds, so fresh draws will generally produce different errors.
 
@@ -376,15 +406,6 @@ New arrays go to `results_relu/`. The plotting command above continues to read t
 | 6D | 2,000,000 Sobol points | Same points as in the fit |
 
 The script rescales each collocation equation so the largest absolute coefficient is 100, then solves with `scipy.linalg.lstsq`. The table describes the current script. The saved results predate the parameter updates and contain no grid settings or random seeds. Exact agreement with a fresh run has not been verified. Neuron parameters are sampled randomly in 3D–6D.
-
-### Plot variational error decay (§4.1.1)
-
-From the repository root, run
-
-```bash
-cd code/L2Fitting/reluk/results_relu_L2
-python plot_variational_convergence_relu_k.py
-```
 
 ### Figures 3 and 4 — L² mass matrix condition numbers (§4.1.3)
 
@@ -620,7 +641,7 @@ Both experiments solve the same Neumann problem as Tables 1–5 with fixed ReLU�
 | 7 (3D) | [`neumannProblem3d_QMC_compare.py`](code/H1Fitting/neumannProblem3d_QMC_compare.py) | 32, 64, 128, 256, 512, 1024 | $50^3$ cells, 3 Gauss points per axis per cell | 0, 1, 2, 3, **4** |
 | 8 (5D) | [`neumannProblem5d_QMC_compare.py`](code/H1Fitting/neumannProblem5d_QMC_compare.py) | 64, 128, 256, 512, 1024, 2048 | 6 million unscrambled Sobol points | 0, 1, 2, 3, **5** |
 
-**Seed 4 was skipped only in 5D.** The direct solve failed for that MC trial. The 5D script tries successive seeds until five trials succeed and records the seeds used and skipped. For 5D QMC, it falls back to least squares if the direct solve fails.
+**Seed 4 was skipped only in 5D.** The seed list in §4.1.5 applies to Figure 8. The saved 3D trials for Figure 7 include seed 4. In 5D the direct solve failed for that MC trial. The 5D script tries successive seeds until five trials succeed and records the seeds used and skipped. For 5D QMC, it falls back to least squares if the direct solve fails.
 
 The panels show the $L^2$ error and $H^1$ seminorm error against the retained neuron count $n$ after pruning. The MC curve uses the mean count and mean error at each width. Shading shows one sample standard deviation above and below the mean error. Figure 7 uses all six widths. Figure 8 omits $N=64$ from the plot but includes it in the saved data and Table 7.
 
@@ -670,7 +691,9 @@ The new arrays, summaries, checkpoint and PNGs are in `$run/results_relu_qmc_com
 | 17 (1D) | 1, 2, 4, 8 | 4–256 | 4,000 points including both endpoints, plus two Dirichlet equations | 1,024 intervals, 5 points per interval |
 | 18 (2D) | 2, 4, 8, 16 | 16–4,096 | $100\times100$ points, comprising 9,604 interior and 396 boundary points | $50^2$ cells, 5 points per axis per cell |
 
-**Figure 17 manuscript discrepancy.** The manuscript lists 200 grid points and quadrature order 3. The script, [original collocation notebook](code/H1Fitting/tanh_ellipticProblem_collocation_sphere.ipynb) and saved rerun use 4,000 grid points and order 5. These settings reproduce the plotted curves.
+**Figure 17.** The revised manuscript, [original collocation notebook](code/H1Fitting/tanh_ellipticProblem_collocation_sphere.ipynb), script and saved rerun agree on 4,000 collocation points and order-5 error quadrature.
+
+**Figure 18.** At $R=4$ and $n=4096$, the saved rerun gives an $L^2$ error of $1.35\times10^{-10}$ and an $H^1$ seminorm error of $6.46\times10^{-9}$. These agree with the orders of magnitude reported in the revised manuscript.
 
 **Initialization and solver.** The hidden weights and biases form a uniform semicircle in 1D and a Fibonacci grid on the sphere in 2D. The script rescales each matrix row to a maximum absolute entry of 100, applies the same factor to the corresponding right-hand side and solves for the output weights with `scipy.linalg.lstsq` in double precision on the CPU.
 

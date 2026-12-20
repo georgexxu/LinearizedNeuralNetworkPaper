@@ -116,14 +116,14 @@ In a working torch environment these scripts run as-is (1D and 2D). Results and 
 
 [`L2minimizationVariational1d2dRFM.py`](code/L2Fitting/tanh/L2minimizationVariational1d2dRFM.py) fits the targets below for $m \in \{1,2,4\}$. For each $R \in \{1,2,4,8\}$, the script samples the hidden weights and biases independently and uniformly from $[-R,R]^{d+1}$. It fixes these tanh features and solves the mass-matrix system for the output weights using `torch.linalg.solve` in double precision. Each experiment uses the same quadrature for assembly and continuous $L^2$ error evaluation.
 
-| Figure | Target and domain | Neuron counts $n$ | Piecewise Gauss quadrature | Seeds per $m$ |
+| Figure | Target and domain | Neuron counts $n$ | Piecewise Gauss quadrature | Trials per $(R,n,m)$ |
 |---|---|---|---|---|
-| 9 (1D) | $\sin(m\pi x)$ on $[-1,1]$ | 4, 8, 16, 32, 64, 128, 256 | 1,024 intervals, 5 points per interval | 0–139 |
-| 10 (2D) | $\sin(m\pi x_1)\sin(m\pi x_2)$ on $[-1,1]^2$ | 8, 16, 32, 64, 128, 256, 512, 1024 | $100^2$ cells, 3 points per axis per cell | 0–159 |
+| 9 (1D) | $\sin(m\pi x)$ on $[-1,1]$ | 4, 8, 16, 32, 64, 128, 256 | 1,024 intervals, 5 points per interval | 5 |
+| 10 (2D) | $\sin(m\pi x_1)\sin(m\pi x_2)$ on $[-1,1]^2$ | 8, 16, 32, 64, 128, 256, 512, 1024 | $100^2$ cells, 3 points per axis per cell | 5 |
+
+**Random seeds.** For each figure and each frequency $m$, the seed counter starts at 0. The script visits $R=1,2,4,8$ in order. For each $R$, it processes widths $n$ in ascending order and assigns five consecutive seeds to each width. Each seed initializes both NumPy and PyTorch. The full range per $m$ is 0–139 for Figure 9 and 0–159 for Figure 10. Each plotted point is the arithmetic mean of the five $L^2$ errors for that $(R,n,m)$.
 
 **Figure 10 quadrature.** Section 4.2.1 of the revised manuscript, the script, the [original notebook](code/L2Fitting/tanh/L2FittingRFMVariational.ipynb) and all three saved 2D archives use three Gauss points per axis in each of $100^2$ cells.
-
-**Trials and seeds.** Each plotted point is the arithmetic mean of five independent $L^2$ errors. For each dimension and frequency $m$, the seed counter restarts at 0. The script loops over $R$ and then $n$ in the order shown above, using five consecutive seeds per pair. Each seed initializes both NumPy and PyTorch.
 
 **Saved results.** [`code/L2Fitting/tanh/data/`](code/L2Fitting/tanh/data/) contains one archive per dimension and frequency. Replace `{m}` with `1`, `2` or `4`. Each archive includes the configuration, trial seeds (`seed_arr`) and mean errors (`mean_err_l2`).
 
@@ -158,14 +158,14 @@ python "$run/L2minimizationVariational1d2dRFM.py"
 
 [`l2regression1d2dRFM.py`](code/L2Fitting/tanh/l2regression1d2dRFM.py) fits the same sinusoidal targets as Figures 9 and 10 for $m\in\{1,2,4\}$ and $R\in\{1,2,4,8\}$. The hidden weights and biases are sampled independently and uniformly from $[-R,R]^{d+1}$. The script rescales each design-matrix row to a maximum absolute entry of 100, applies the same factor to the corresponding target value and solves for the output weights with `scipy.linalg.lstsq` in double precision.
 
-| Figure | Target | Uniform collocation grid | Gauss quadrature for $L^2$ error | Widths $n$ (doubling) | Seeds per $m$ |
+| Figure | Target | Uniform collocation grid | Gauss quadrature for $L^2$ error | Widths $n$ (doubling) | Trials per $(R,n,m)$ |
 |---|---|---|---|---|---|
-| 11 (1D) | $\sin(m\pi x)$ | 1,024 points on $[-1,1]$ | 1,024 intervals, 5 points per interval | 4–1,024 | 0–179 |
-| 12 (2D) | $\sin(m\pi x_1)\sin(m\pi x_2)$ | $50\times50$ points on $[-1,1]^2$ | $100^2$ cells, 3 points per axis per cell | 4–2,048 | 0–199 |
+| 11 (1D) | $\sin(m\pi x)$ | 1,024 points on $[-1,1]$ | 1,024 intervals, 5 points per interval | 4–1,024 | 5 |
+| 12 (2D) | $\sin(m\pi x_1)\sin(m\pi x_2)$ | $50\times50$ points on $[-1,1]^2$ | $100^2$ cells, 3 points per axis per cell | 4–2,048 | 5 |
+
+**Random seeds.** For each figure and each frequency $m$, the seed counter starts at 0. The script visits $R=1,2,4,8$ in order. For each $R$, it processes widths $n$ in ascending order and assigns five consecutive seeds to each width. Each seed initializes both NumPy and PyTorch. The full range per $m$ is 0–179 for Figure 11 and 0–199 for Figure 12. Each plotted point is the arithmetic mean of the five $L^2$ errors for that $(R,n,m)$.
 
 Both collocation grids include the boundary. Figure 12 keeps all 2,500 fitting points and evaluates the error at 90,000 Gauss points (`Nx=100`, `order=3`), as specified in §4.2.2. The [manuscript plot](reluk_numerical_paper/figure/ELM_2d_l2reg.png) uses this updated evaluation. The [original Figure 12 results](code/L2Fitting/tanh/data/backup_figure12_Nx50/) used $50^2$ cells for error evaluation. The backup contains the three original arrays and both copies of the original PNG.
-
-**Trials and seeds.** Each plotted value is the arithmetic mean of five independent $L^2$ errors. For each dimension and frequency $m$, the script resets the seed counter to 0, loops over increasing $R$ and then increasing $n$, and assigns five consecutive seeds to each pair. Each seed initializes NumPy and PyTorch.
 
 **Saved results.** [`code/L2Fitting/tanh/data/`](code/L2Fitting/tanh/data/) contains one archive per dimension and frequency. Replace `{m}` with `1`, `2` or `4`. Both figures include the configuration, seeds (`seed_arr`) and mean errors (`mean_err_l2`). Figure 12 also stores individual errors in `trial_err_l2`, indexed by $R$, width and trial.
 

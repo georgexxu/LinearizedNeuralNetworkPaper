@@ -7,7 +7,6 @@ initialize_w_b_petrushev (see l2regression-nd-tanh-petrushev.ipynb):
 """
 import torch
 import numpy as np
-import scipy
 import matplotlib.pyplot as plt
 from matplotlib.ticker import LogLocator, NullFormatter, LogFormatterMathtext
 from pathlib import Path
@@ -118,10 +117,9 @@ def run_exp_1d(
                     my_model, target, collocation_weights, collocation_points,
                 )
                 D, b_rhs = rescale_mat_rhs(D, b_rhs)
-                sol = scipy.linalg.lstsq(
-                    D.cpu().numpy(), b_rhs.cpu().numpy(),
-                )[0]
-                sol = torch.from_numpy(sol).to(device)
+                sol = torch.linalg.lstsq(
+                    D.cpu(), b_rhs.cpu(), driver='gelsd',
+                ).solution.to(device)
                 my_model.fc2.weight.data[0, :] = sol.view(-1)
                 with torch.no_grad():
                     nn_func_values = my_model(integration_points)
@@ -204,10 +202,9 @@ def run_exp_2d(
                     my_model, target, collocation_weights, collocation_points,
                 )
                 D, b_rhs = rescale_mat_rhs(D, b_rhs)
-                sol = scipy.linalg.lstsq(
-                    D.cpu().numpy(), b_rhs.cpu().numpy(),
-                )[0]
-                sol = torch.from_numpy(sol).to(device)
+                sol = torch.linalg.lstsq(
+                    D.cpu(), b_rhs.cpu(), driver='gelsd',
+                ).solution.to(device)
                 my_model.fc2.weight.data[0, :] = sol.view(-1)
                 with torch.no_grad():
                     nn_func_values = my_model(integration_points_test)

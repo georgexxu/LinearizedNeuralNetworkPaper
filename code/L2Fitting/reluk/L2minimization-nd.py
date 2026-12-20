@@ -575,12 +575,13 @@ for neuron_num in neuron_num_arr:
     my_model = initialize_model_3(my_model).to(device)
     my_model = remove_redundant_neuron(my_model.cpu(), dims = 2, choice = 2).to(device) 
     solver = 'direct'
-    sol = minimize_linear_layer_explicit_assemble(my_model,u_exact,integration_weights, integration_points,solver="direct",memory=2**28)
+    # Figure 1 used a smaller batch limit for 2D assembly and error evaluation.
+    sol = minimize_linear_layer_explicit_assemble(my_model,u_exact,integration_weights, integration_points,solver="direct",memory=2**24)
     my_model.fc2.weight.data[0,:] = sol[:] 
     actual_neuron_list.append(my_model.fc1.bias.size(0)) 
     # compute the error 
 #     errl2 = (integration_weights.t()@(u_exact(integration_points) - my_model(integration_points).detach())**2)**0.5
-    memory = 2**29 
+    memory = 2**24
     num_neuron = 0 if my_model == None else int(my_model.fc1.bias.detach().data.size(0))
     total_size2 = M*(num_neuron+1)
     num_batch2 = total_size2//memory + 1 

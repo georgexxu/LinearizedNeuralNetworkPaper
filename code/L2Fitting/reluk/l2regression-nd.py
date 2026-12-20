@@ -17,6 +17,7 @@ import scipy
 from scipy.sparse import linalg
 from pathlib import Path
 import itertools
+import os
 import sympy as sp
 import math  
 if torch.cuda.is_available():  
@@ -461,13 +462,13 @@ def target(x):
 relu_k = 2
 d = 2 
 # collocation points and weights 
-x = torch.linspace(-1,1,50)
+x = torch.linspace(-1,1,100)
 X1, X2 = torch.meshgrid(x,x, indexing='ij')
 x_train = torch.concat([X1.reshape(-1,1), X2.reshape(-1,1)], dim=1)
 integration_weights = (1/x_train.size(0))
 integration_points = x_train.to(device)
 
-integration_weights_test, integration_points_test = PiecewiseGQ2D_weights_points(200, 3, bl = [-1,-1], ur = [1,1])
+integration_weights_test, integration_points_test = PiecewiseGQ2D_weights_points(200, 5, bl = [-1,-1], ur = [1,1])
 
 mean_err_l2_list = [] # mean squared error 
 mean_err_l2_list_2 = [] #exact L^2 error 
@@ -524,7 +525,7 @@ def target(x):
 relu_k = 2 
 d = 3 
 # collocation points and weights 
-x = torch.linspace(-1,1,50)
+x = torch.linspace(-1,1,100)
 X1, X2, X3 = torch.meshgrid(x,x,x, indexing='ij')
 x_train = torch.concat([X1.reshape(-1,1), X2.reshape(-1,1), X3.reshape(-1,1)], dim=1)
 integration_weights = 1/x_train.size(0)
@@ -589,7 +590,7 @@ relu_k = 2
 d = 4 
 # collocation points and weights 
 
-integration_weights, integration_points = MonteCarlo_Sobol_dDim_weights_points(int(2e5), d, bl = -1, ur = 1)
+integration_weights, integration_points = MonteCarlo_Sobol_dDim_weights_points(int(8e5), d, bl = -1, ur = 1)
 integration_weights_test, integration_points_test = MonteCarlo_Sobol_dDim_weights_points(int(8e5), d, bl = -1, ur = 1)
 
 
@@ -651,7 +652,7 @@ relu_k = 2
 d = 5 
 # collocation points and weights 
 
-integration_weights, integration_points = MonteCarlo_Sobol_dDim_weights_points(int(4e5), d, bl = -1, ur = 1)
+integration_weights, integration_points = MonteCarlo_Sobol_dDim_weights_points(int(8e5), d, bl = -1, ur = 1)
 integration_weights_test, integration_points_test = MonteCarlo_Sobol_dDim_weights_points(int(8e5), d, bl = -1, ur = 1)
 
 
@@ -723,7 +724,7 @@ relu_k = 2
 d = 6  
 # collocation points and weights 
 
-integration_weights, integration_points = MonteCarlo_Sobol_dDim_weights_points(int(4e5), d, bl = -1, ur = 1)
+integration_weights, integration_points = MonteCarlo_Sobol_dDim_weights_points(int(2e6), d, bl = -1, ur = 1)
 integration_weights_test, integration_points_test = MonteCarlo_Sobol_dDim_weights_points(int(2e6), d, bl = -1, ur = 1)
 
 mean_err_l2_list = [] # mean squared error 

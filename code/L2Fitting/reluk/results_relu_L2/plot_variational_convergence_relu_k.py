@@ -32,7 +32,9 @@ m_target = 0.5
 for relu_k in (1, 2):
     fig, axes = plt.subplots(2, 3, figsize=(12, 7), dpi=400)
     for ax, d in zip(axes.flat, range(1, 7)):
-        path = folder / f'L2minimization-{d}d-relu{relu_k}.npz'
+        # Figure 1 uses new 1D and 2D runs. The original arrays remain in folder.
+        source = folder / 'figure1' if relu_k == 2 and d <= 2 else folder
+        path = source / f'L2minimization-{d}d-relu{relu_k}.npz'
         data = np.load(path)
         x = np.asarray(data['actual_neuron_arr'], dtype=float)
         y = np.asarray(data['mean_err_l2_arr_2'], dtype=float)

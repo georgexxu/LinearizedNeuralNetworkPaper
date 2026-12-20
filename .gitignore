@@ -4,3 +4,8 @@ __pycache__/
 *.pyo
 *.pyd
 *.pdf
+*.log
+*.bbl
+*.aux
+*.out
+*.gz

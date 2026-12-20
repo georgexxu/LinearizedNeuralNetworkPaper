@@ -150,7 +150,8 @@ def run_exp_1d(m, R_m_list=None, trial_num=5, base_seed=BASE_SEED):
 def run_exp_2d(m, R_m_list=None, trial_num=5, base_seed=BASE_SEED):
     """2D collocation / discrete ell^2 regression; saves npz."""
     R_m_list = list(R_m_list or R_M_LIST)
-    Nx, order = 50, 3
+    # Figure 12 uses Figure 10's error quadrature and a separate 50 x 50 training grid.
+    Nx, order = 100, 3
     integration_weights_test, integration_points_test = PiecewiseGQ2D_weights_points(
         Nx, order, [-1, -1], [1, 1],
     )
@@ -165,12 +166,13 @@ def run_exp_2d(m, R_m_list=None, trial_num=5, base_seed=BASE_SEED):
         return torch.sin(m * pi * x[:, 0:1]) * torch.sin(m * pi * x[:, 1:2])
 
     mean_err_rows = []
+    trial_err_l2 = np.empty((len(R_m_list), len(neuron_num_arr), trial_num))
     seed_rows = []
     seed_counter = base_seed
-    for R_m in R_m_list:
+    for i, R_m in enumerate(R_m_list):
         mean_err_l2_list = []
         seed_n_list = []
-        for n in neuron_num_arr.astype(int):
+        for j, n in enumerate(neuron_num_arr.astype(int)):
             err_l2_trial = torch.zeros(trial_num)
             seeds_trial = np.zeros(trial_num, dtype=np.int64)
             for trial in range(trial_num):
@@ -194,6 +196,7 @@ def run_exp_2d(m, R_m_list=None, trial_num=5, base_seed=BASE_SEED):
                     @ (nn_func_values - target_values) ** 2
                 ) ** 0.5
                 err_l2_trial[trial] = err_l2
+            trial_err_l2[i, j] = err_l2_trial.numpy()
             mean_err_l2_list.append(float(torch.mean(err_l2_trial)))
             seed_n_list.append(seeds_trial)
             print(f'2d-reg m={m} R={R_m} n={n}: L2={mean_err_l2_list[-1]:.3e}', flush=True)
@@ -216,6 +219,7 @@ def run_exp_2d(m, R_m_list=None, trial_num=5, base_seed=BASE_SEED):
         R_m_arr=np.asarray(R_m_list, dtype=float),
         neuron_num_arr=neuron_num_arr,
         mean_err_l2=mean_err_l2,
+        trial_err_l2=trial_err_l2,
         seed_arr=seed_arr,
     )
     print(f'saved {out}', flush=True)

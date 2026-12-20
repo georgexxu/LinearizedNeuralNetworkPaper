@@ -7,19 +7,14 @@ This directory contains the scripts for the $L^2$ minimization experiments with 
 | Script | Formulation | Nonlinear parameter selection |
 | --- | --- | --- |
 | [L2minimizationVariational1d2dRFM.py](L2Fitting/tanh/L2minimizationVariational1d2dRFM.py) | Variational | Random sampling |
+| [L2minimization_condition.py](L2Fitting/tanh/L2minimization_condition.py) | Mass matrix condition numbers (Tables 8–9) | Uniform sampling |
 | [l2regression1d2dRFM.py](L2Fitting/tanh/l2regression1d2dRFM.py) | Collocation | Random sampling |
 | [l2regression1d2dPetrushev.py](L2Fitting/tanh/l2regression1d2dPetrushev.py) | Collocation | Petrushev's scheme |
 | [l2regression1d2dSphere.py](L2Fitting/tanh/l2regression1d2dSphere.py) | Collocation | Sphere scheme |
 
-With the appropriate PyTorch environment and dependencies installed, you should be able to run these scripts directly to reproduce the results in the paper.
+**Tables 8 and 9.** Run `python code/L2Fitting/tanh/L2minimization_condition.py` from the repository root. Each run creates a new subdirectory in [data/condition_numbers/](L2Fitting/tanh/data/condition_numbers/). To read the supplied results, select `R=4` in [comparison.csv](L2Fitting/tanh/data/condition_numbers/comparison.csv) and use the `mean` column across seeds 0–4.
 
 The Jupyter notebooks contain the original research code used to develop and test the methods in this work. They include exploratory implementations, intermediate experiments, and parameter studies that were later consolidated into the standalone Python scripts listed above.
-
-## [Tables8_9/](Tables8_9/)
-
-[run_sweep.py](Tables8_9/run_sweep.py) computes the 1D and 2D tanh mass matrix condition numbers for Tables 8 and 9 (§4.2.3). Run `python code/Tables8_9/run_sweep.py` from the repository root. Each run creates a new directory beside the script.
-
-For the reported rerun, select `R=4` in the [saved comparison](Tables8_9/run_xoclin_k/comparison.csv) and use the `mean` column across seeds 0–4. See the [repository README](../README.md) for the quadrature settings and the comparison with the original manuscript.
 
 ## [L2Fitting/reluk/](L2Fitting/reluk/)
 

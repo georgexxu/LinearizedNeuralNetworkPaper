@@ -37,7 +37,7 @@ Paper numbering used below matches `reluk_numerical_paper/main.tex` §4:
 | Figure 6 | [`code/H1Fitting/`](code/H1Fitting/) |
 | Tables 6–7 and Figures 7–8 | [`code/H1Fitting/`](code/H1Fitting/) |
 | Figures 9–16 | [`code/L2Fitting/tanh/`](code/L2Fitting/tanh/) |
-| Tables 8–9 | [`code/Tables8_9/`](code/Tables8_9/) |
+| Tables 8–9 | [`code/L2Fitting/tanh/`](code/L2Fitting/tanh/) |
 | Figures 17–18 | [`code/H1Fitting/`](code/H1Fitting/) |
 | Figures 19–20 | [`code/L2Fitting/reluk/`](code/L2Fitting/reluk/) |
 | Figure 21 | [`code/L2Fitting/tanh/`](code/L2Fitting/tanh/) |
@@ -67,34 +67,29 @@ LinearizedNeuralNetworkPaper/
 │   │   │   └── *.ipynb
 │   │   └── tanh/                               # Tanh experiments
 │   │       ├── L2minimizationVariational1d2dRFM.py  # Figures 9–10
+│   │       ├── L2minimization_condition.py     # Tables 8–9
 │   │       ├── l2regression1d2dRFM.py          # Figures 11–12
 │   │       ├── l2regression1d2dPetrushev.py    # Figures 13–14
 │   │       ├── l2regression1d2dSphere.py       # Figures 15–16
 │   │       ├── run_figure21.py                 # Figure 21
 │   │       ├── data/                           # Saved results
 │   │       │   ├── backup_figure12_Nx50/       # Original Figure 12 results
+│   │       │   ├── condition_numbers/          # Tables 8–9 results
 │   │       │   └── figure21/
 │   │       └── *.ipynb
-│   ├── H1Fitting/                              # PDE experiments
-│   │   ├── neumannProblem_relu_tables.py       # Tables 1–5
-│   │   ├── neumannProblem_relu_condition.py    # Figure 6
-│   │   ├── neumannProblem3d_QMC_compare.py     # Table 6 and Figure 7
-│   │   ├── neumannProblem5d_QMC_compare.py     # Table 7 and Figure 8
-│   │   ├── tanh_ellipticProblem1d2d_sphere.py  # Figures 17–18
-│   │   ├── plot_neumann_condition_numbers.py
-│   │   ├── plot_qmc_compare.py
-│   │   ├── condition_number_neumann/           # Figure 6 results
-│   │   ├── results_relu/
-│   │   ├── results_relu_qmc_compare/           # Tables 6–7 and Figures 7–8 results
-│   │   ├── data/                               # Figures 17–18 results
-│   │   └── *.ipynb
-│   └── Tables8_9/                              # Tanh mass matrix condition numbers
-│       ├── run_sweep.py
-│       └── run_xoclin_k/                       # Saved parameter sweep
-│           ├── comparison.csv
-│           ├── trials.csv
-│           ├── scores.csv
-│           └── matrices_and_features.npz
+│   └── H1Fitting/                              # PDE experiments
+│       ├── neumannProblem_relu_tables.py       # Tables 1–5
+│       ├── neumannProblem_relu_condition.py    # Figure 6
+│       ├── neumannProblem3d_QMC_compare.py     # Table 6 and Figure 7
+│       ├── neumannProblem5d_QMC_compare.py     # Table 7 and Figure 8
+│       ├── tanh_ellipticProblem1d2d_sphere.py  # Figures 17–18
+│       ├── plot_neumann_condition_numbers.py
+│       ├── plot_qmc_compare.py
+│       ├── condition_number_neumann/           # Figure 6 results
+│       ├── results_relu/
+│       ├── results_relu_qmc_compare/           # Tables 6–7 and Figures 7–8 results
+│       ├── data/                               # Figures 17–18 results
+│       └── *.ipynb
 └── reluk_numerical_paper/                      # Manuscript
     ├── main.tex
     ├── main.bbl
@@ -111,6 +106,7 @@ In a working torch environment these scripts run as-is (1D and 2D). Results and 
 | File | Role |
 |------|------|
 | `L2minimizationVariational1d2dRFM.py` | Figures 9 and 10, variational formulation with uniformly sampled weights and biases |
+| [`L2minimization_condition.py`](code/L2Fitting/tanh/L2minimization_condition.py) | Tables 8 and 9, mass matrix condition numbers |
 | `l2regression1d2dRFM.py` | Figures 11 and 12, collocation with uniformly sampled weights and biases |
 | `l2regression1d2dPetrushev.py` | Figures 13 and 14, collocation with Petrushev’s scheme |
 | `l2regression1d2dSphere.py` | Figures 15 and 16, collocation with the sphere scheme |
@@ -202,7 +198,7 @@ CUDA_VISIBLE_DEVICES="" python "$run/l2regression1d2dRFM.py"
 
 ### Tables 8 and 9 — Condition numbers of tanh mass matrices (§4.2.3)
 
-Both tables use **uniform random initialization with $R=4$**. For each width $n\in\{4,8,16,32\}$, sample the hidden weights and biases independently from $[-4,4]^{d+1}$. The quadrature rules match Figures 9 and 10.
+[`L2minimization_condition.py`](code/L2Fitting/tanh/L2minimization_condition.py) computes the condition numbers for Tables 8 and 9. Both tables use **uniform random initialization with $R=4$**. For each width $n\in\{4,8,16,32\}$, sample the hidden weights and biases independently from $[-4,4]^{d+1}$. The quadrature rules match Figures 9 and 10.
 
 | Table | Domain | Piecewise Gauss quadrature |
 |---|---|---|
@@ -211,7 +207,7 @@ Both tables use **uniform random initialization with $R=4$**. For each width $n\
 
 For every dimension and width, the script resets the NumPy and PyTorch seeds to 0, 1, 2, 3 and 4 in turn before constructing each network. It assembles the mass matrix $M=\Phi^\top W\Phi$ in double precision on the CPU, where $\Phi$ contains the tanh feature values and $W$ contains the quadrature weights. Each entry below is the **arithmetic mean of five condition numbers**, each computed with `numpy.linalg.cond(M)` in the 2-norm.
 
-**Reproducing the revised tables.** Select `R=4` in [`comparison.csv`](code/Tables8_9/run_xoclin_k/comparison.csv) and round the `mean` column to two significant figures. All eight entries match the revised manuscript. The `paper` column contains the earlier manuscript values. The largest condition numbers are sensitive to floating-point roundoff and may vary across numerical libraries.
+**Reproducing the revised tables.** Select `R=4` in [`comparison.csv`](code/L2Fitting/tanh/data/condition_numbers/comparison.csv) and round the `mean` column to two significant figures. All eight entries match the revised manuscript. The `paper` column contains the earlier manuscript values. The largest condition numbers are sensitive to floating-point roundoff and may vary across numerical libraries.
 
 | Neurons $n$ | Table 8 (1D) | Table 9 (2D) |
 |---:|---:|---:|
@@ -220,18 +216,18 @@ For every dimension and width, the script resets the NumPy and PyTorch seeds to 
 | 16 | 2.0e+16 | 2.9e+07 |
 | 32 | 8.1e+17 | 4.4e+08 |
 
-**Rerun from the repository root.** [`run_sweep.py`](code/Tables8_9/run_sweep.py) uses the [mass-matrix assembly routine](code/L2Fitting/tanh/L2minimizationVariational1d2dRFM.py) and [initialization and quadrature helpers](code/utils_quad_init.py). It evaluates $R\in\{1,2,4,8\}$ and writes each rerun to a new `code/Tables8_9/run_*/` directory. The script prints this path and leaves the supplied results unchanged.
+**Rerun from the repository root.** The script evaluates $R\in\{1,2,4,8\}$ using the [mass matrix assembly routine](code/L2Fitting/tanh/L2minimizationVariational1d2dRFM.py) and [quadrature and initialization helpers](code/utils_quad_init.py).
 
 ```bash
-python code/Tables8_9/run_sweep.py
+python code/L2Fitting/tanh/L2minimization_condition.py
 ```
 
-**Saved results.** The [supplied run](code/Tables8_9/run_xoclin_k/) contains four files.
+**Saved results.** The supplied files are in [`data/condition_numbers/`](code/L2Fitting/tanh/data/condition_numbers/). Each rerun creates a new `run_*/` subdirectory there and prints its path. The supplied files remain unchanged.
 
-- [`comparison.csv`](code/Tables8_9/run_xoclin_k/comparison.csv) summarizes the five trials for each dimension, radius and width.
-- [`trials.csv`](code/Tables8_9/run_xoclin_k/trials.csv) contains each seed's `cond_mass`.
-- [`matrices_and_features.npz`](code/Tables8_9/run_xoclin_k/matrices_and_features.npz) stores the matrices, hidden weights and biases.
-- [`scores.csv`](code/Tables8_9/run_xoclin_k/scores.csv) compares the mean and median at each radius with the earlier manuscript values.
+- [`comparison.csv`](code/L2Fitting/tanh/data/condition_numbers/comparison.csv) summarizes the five trials for each dimension, radius and width.
+- [`trials.csv`](code/L2Fitting/tanh/data/condition_numbers/trials.csv) contains each seed's `cond_mass`.
+- [`matrices_and_features.npz`](code/L2Fitting/tanh/data/condition_numbers/matrices_and_features.npz) stores the matrices, hidden weights and biases.
+- [`scores.csv`](code/L2Fitting/tanh/data/condition_numbers/scores.csv) compares the mean and median at each radius with the earlier manuscript values.
 
 ### Figures 13–16 — Deterministic tanh collocation (§4.2.4)
 

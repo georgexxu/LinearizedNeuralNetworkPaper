@@ -1,30 +1,28 @@
-"""Diagnostic rerun of the tanh mass matrix experiments. Run with Python in this checkout."""
+"""Compute tanh mass matrix condition numbers for Tables 8 and 9."""
 import csv
 import os
 from pathlib import Path
-import sys
 import tempfile
 
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
 import numpy as np
 import torch
 
-HERE = Path(__file__).resolve().parent
-CODE_ROOT = HERE.parent
-sys.path.insert(0, str(CODE_ROOT / "L2Fitting" / "tanh"))
 import L2minimizationVariational1d2dRFM as rfm
 
+RESULTS = Path(__file__).resolve().parent / "data" / "condition_numbers"
 WIDTHS = (4, 8, 16, 32)
 SEEDS = (0, 1, 2, 3, 4)
 RADII = (1, 2, 4, 8)
-# Reference values transcribed from Tables 8 and 9 for comparison only.
+# Earlier manuscript values for comparison only. The revised tables use the R=4 means.
 PAPER = {1: (1.8e5, 5.5e13, 1.8e16, 2.4e17),
          2: (2.4e5, 5.1e7, 5.7e10, 1.6e16)}
 
 
 @torch.no_grad()
 def main():
-    out = Path(tempfile.mkdtemp(prefix="run_", dir=HERE))
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    out = Path(tempfile.mkdtemp(prefix="run_", dir=RESULTS))
     print(out, flush=True)
     arrays = dict(widths=WIDTHS, seeds=SEEDS, radii=RADII, torch_version=str(torch.__version__),
                   numpy_version=np.__version__, torch_threads=torch.get_num_threads())
@@ -92,4 +90,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

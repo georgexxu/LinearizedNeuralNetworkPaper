@@ -34,10 +34,12 @@ Paper numbering used below matches `reluk_numerical_paper/main.tex` §4:
 |---|---|
 | Figures 1–5 | [`code/L2Fitting/reluk/`](code/L2Fitting/reluk/) |
 | Tables 1–5 | [`code/H1Fitting/`](code/H1Fitting/) |
-| Figures 6–8 | [`code/H1Fitting/`](code/H1Fitting/) |
+| Figure 6 | [`code/H1Fitting/`](code/H1Fitting/) |
+| Tables 6–7 and Figures 7–8 | [`code/H1Fitting/`](code/H1Fitting/) |
 | Figures 9–16 | [`code/L2Fitting/tanh/`](code/L2Fitting/tanh/) |
 | Tables 8–9 | [`code/Tables8_9/`](code/Tables8_9/) |
 | Figures 17–18 | [`code/H1Fitting/`](code/H1Fitting/) |
+| Figures 19–20 | [`code/L2Fitting/reluk/`](code/L2Fitting/reluk/) |
 | Figure 21 | [`code/L2Fitting/tanh/`](code/L2Fitting/tanh/) |
 
 ### Repository structure
@@ -53,13 +55,13 @@ LinearizedNeuralNetworkPaper/
 │   ├── utils_quad_init.py                      # Shared quadrature and initialization
 │   ├── L2Fitting/
 │   │   ├── reluk/                              # ReLU^k experiments
-│   │   │   ├── L2minimization-nd.py            # Figure 1
-│   │   │   ├── l2regression-nd.py              # Figure 2
+│   │   │   ├── L2minimization-nd.py            # Figures 1 and 19
+│   │   │   ├── l2regression-nd.py              # Figures 2 and 20
 │   │   │   ├── L2minimization_condition.py     # Figures 3–4
 │   │   │   ├── plot_L2_condition_numbers.py
 │   │   │   ├── run_figure5_original.py         # Figure 5
 │   │   │   ├── condition_number_relu/          # Figures 3–4 results
-│   │   │   ├── results_relu_L2/                # Figures 1–2 results and plotting scripts
+│   │   │   ├── results_relu_L2/                # Figures 1–2 and 19–20 results and plots
 │   │   │   │   └── figure1/
 │   │   │   ├── results_relu_variational_ls/    # Figure 5 results
 │   │   │   └── *.ipynb
@@ -76,14 +78,14 @@ LinearizedNeuralNetworkPaper/
 │   ├── H1Fitting/                              # PDE experiments
 │   │   ├── neumannProblem_relu_tables.py       # Tables 1–5
 │   │   ├── neumannProblem_relu_condition.py    # Figure 6
-│   │   ├── neumannProblem3d_QMC_compare.py     # Figure 7
-│   │   ├── neumannProblem5d_QMC_compare.py     # Figure 8
+│   │   ├── neumannProblem3d_QMC_compare.py     # Table 6 and Figure 7
+│   │   ├── neumannProblem5d_QMC_compare.py     # Table 7 and Figure 8
 │   │   ├── tanh_ellipticProblem1d2d_sphere.py  # Figures 17–18
 │   │   ├── plot_neumann_condition_numbers.py
 │   │   ├── plot_qmc_compare.py
 │   │   ├── condition_number_neumann/           # Figure 6 results
 │   │   ├── results_relu/
-│   │   ├── results_relu_qmc_compare/           # Figures 7–8 results
+│   │   ├── results_relu_qmc_compare/           # Tables 6–7 and Figures 7–8 results
 │   │   ├── data/                               # Figures 17–18 results
 │   │   └── *.ipynb
 │   └── Tables8_9/                              # Tanh mass matrix condition numbers
@@ -448,6 +450,53 @@ The direct method solves the assembled mass system with `torch.linalg.solve`. We
 
 Related notebooks: `L2MinimizationPredeterminedFeature-nd.ipynb`, `L2VariationalLeastSquares.ipynb`, `l2regression2d-reluk.ipynb`.
 
+### Figures 19 and 20 — ReLU error decay in 1D–6D (Appendix A)
+
+These experiments use ordinary ReLU (`relu_k = 1`) for the same target $u(x)=\prod_{i=1}^d\sin(\pi x_i/2)$ on $(-1,1)^d$ as Figures 1 and 2. Each panel shows the $L^2$ error against the retained neuron count after pruning. The reference slope is $-(1/2+3/(2d))$.
+
+| Figure | Experiment | Saved arrays in [`results_relu_L2/`](code/L2Fitting/reluk/results_relu_L2/) | Plot |
+|---|---|---|---|
+| 19 | [Variational minimization](code/L2Fitting/reluk/L2minimization-nd.py) | `L2minimization-{d}d-relu1.npz` | [`L2_convergence_vs_neurons_relu1.png`](code/L2Fitting/reluk/results_relu_L2/L2_convergence_vs_neurons_relu1.png) |
+| 20 | [Collocation regression](code/L2Fitting/reluk/l2regression-nd.py) | `collocation-l2regression-{d}d-relu1.npz` | [`l2regression_convergence_vs_neurons_relu1.png`](code/L2Fitting/reluk/results_relu_L2/l2regression_convergence_vs_neurons_relu1.png) |
+
+Each filename uses `d` from 1 through 6. The plotting scripts read `actual_neuron_arr` and `mean_err_l2_arr_2` from each archive. Figure 19 uses the six `relu1` files directly in `results_relu_L2/`. The `figure1/` subfolder is only for ReLU².
+
+**Redraw from the saved arrays.** Run this block from the repository root with NumPy and Matplotlib. It copies the 12 archives to a new directory and limits the two plotting scripts to ReLU so they need no ReLU² files.
+
+```bash
+src=code/L2Fitting/reluk/results_relu_L2
+data="$src"
+plots=$(mktemp -d ./figures19_20_plots_XXXXXX)
+cp "$data"/*-relu1.npz "$plots/"
+for method in variational collocation; do
+    script="plot_${method}_convergence_relu_k.py"
+    sed 's/^for relu_k in (1, 2):/for relu_k in (1,):/' "$src/$script" > "$plots/$script"
+    MPLBACKEND=Agg python "$plots/$script"
+done
+echo "$plots"
+```
+
+The two PNGs are in `$plots/`. The original archives, plots and scripts stay unchanged. In the verification run, both redrawn images matched the manuscript PNGs pixel for pixel. Other Matplotlib versions or fonts may change the rendering.
+
+**Recompute both experiments.** The current scripts use the widths, hidden parameter selection and error quadrature listed under Figure 1. Figure 19 uses the variational solver described there. Figure 20 uses the collocation grids and least-squares solver listed under Figure 2. Each script runs one solve per width. The 1D and 2D features are deterministic. In 3D–6D the scripts draw random features without fixed seeds. The saved arrays contain no seeds or grid settings, so a fresh run can differ from the supplied curves.
+
+From the repository root, create working copies with `relu_k = 1` in all six dimension blocks. The full runs can require substantial memory, especially for the 6D collocation matrix with 2 million rows and up to 4,096 columns.
+
+```bash
+src=code/L2Fitting/reluk
+run=$(mktemp -d ./figures19_20_run_XXXXXX)
+for script in L2minimization-nd.py l2regression-nd.py; do
+    sed 's/^relu_k = 2/relu_k = 1/' "$src/$script" > "$run/$script"
+done
+(
+    cd "$run" || exit 1
+    python L2minimization-nd.py &&
+    python l2regression-nd.py
+)
+```
+
+The new arrays are in `$run/results_relu/`. To plot them, repeat the redraw block in the same shell with `data="$run/results_relu"` in place of `data="$src"`.
+
 ---
 
 ## `code/H1Fitting/` — PDEs
@@ -522,6 +571,45 @@ python neumannProblem_relu_condition.py
 ```
 
 The experiment writes one `.npz` file per dimension and `progress.log` to `code/H1Fitting/condition_number_results/`. Repeated runs replace these files. To plot a fresh run while preserving the supplied results, make a copy of the plotting script in `code/H1Fitting/`, change its `folder` assignment to `Path(__file__).resolve().parent / 'condition_number_results'`, and run the copy. The new PNG will appear alongside the new arrays.
+
+### Tables 6 and 7 — QMC errors for the Neumann problem (§4.1.5)
+
+The tables report the **single deterministic QMC solve at each width** from the experiments for Figures 7 and 8. The five MC trials and their seeds apply only to the comparison curves. Use all six rows in each archive. In particular, Table 7 includes the first 5D solve ($N=64$, $n=63$ after pruning), which Figure 8 omits.
+
+| Table | Experiment | Integration | Saved QMC data |
+|---|---|---|---|
+| 6 | [3D Neumann, Figure 7](code/H1Fitting/neumannProblem3d_QMC_compare.py) | $50^3$ cells, 3 Gauss points per axis per cell | [`mqc_compare_trials.npz`](code/H1Fitting/results_relu_qmc_compare/mqc_compare_trials.npz) |
+| 7 | [5D Neumann, Figure 8](code/H1Fitting/neumannProblem5d_QMC_compare.py) | 6 million unscrambled Sobol points | [`mqc_compare_trials_5d.npz`](code/H1Fitting/results_relu_qmc_compare/mqc_compare_trials_5d.npz) |
+
+**Print the tables from saved results.** From the repository root, run the following with NumPy. The columns follow the manuscript. For either error $e$, the order is $\log(e_{i-1}/e_i)/\log(n_i/n_{i-1})$ using the retained counts `qmc_n_kept` and unrounded errors. The first row has no previous width.
+
+```bash
+data=code/H1Fitting/results_relu_qmc_compare
+python - "$data" <<'PY'
+from pathlib import Path
+import sys
+import numpy as np
+
+for table, name in [(6, "mqc_compare_trials.npz"), (7, "mqc_compare_trials_5d.npz")]:
+    with np.load(Path(sys.argv[1]) / name) as results:
+        n = results["qmc_n_kept"]
+        l2 = results["qmc_l2"]
+        h1 = results["qmc_h1"]
+    print(f"Table {table}")
+    print("n    L2 error   order   H1 seminorm error   order")
+    for i, count in enumerate(n):
+        p = q = "*"
+        if i:
+            step = np.log(count / n[i - 1])
+            p = f"{np.log(l2[i - 1] / l2[i]) / step:.2f}"
+            q = f"{np.log(h1[i - 1] / h1[i]) / step:.2f}"
+        print(f"{count:4d} {l2[i]:.3e}  {p:>5}   {h1[i]:.3e}           {q:>5}")
+PY
+```
+
+The supplied archives reproduce all 12 rows of Tables 6 and 7 at the precision shown in the manuscript.
+
+**Recompute the tables.** Run the **Rerun and plot both experiments** block under Figures 7 and 8 below. It starts both simulations in a new directory so the completed 5D checkpoint cannot skip the calculation. Then repeat the table block in the same shell with `data="$run/results_relu_qmc_compare"` as its first line. The block prints the rows to the terminal and leaves both archives unchanged.
 
 ### Figures 7 and 8 — QMC vs. MC sampling for the Neumann problem (§4.1.5)
 

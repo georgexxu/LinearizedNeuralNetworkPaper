@@ -248,7 +248,7 @@ Figures 14 and 16 use order 3 on $50^2$ cells, as specified in §4.2.4. Figures 
 
 **Solver.** Both scripts rescale each collocation row to a maximum absolute entry of 100 and apply the same factor to the corresponding target. They solve for the output weights on the CPU in double precision using `torch.linalg.lstsq(D, b_rhs, driver='gelsd')` with the default `rcond`. The rank cutoff can substantially affect these ill-conditioned systems. The verification runs used PyTorch 2.9.0 on the CPU.
 
-**Repetitions and seeds.** Each plotted error is the mean of five repetitions of the same deterministic fit. For each scheme, dimension and $m$, the scripts assign consecutive NumPy and PyTorch seeds in order of increasing radius ($r_2$ or $r$), then width, then repetition. Seeds run from 0 through 179 in 1D and 0 through 199 in 2D.
+**Deterministic fits.** For each scheme, dimension, frequency $m$, radius and width, the scripts now solve once (`trial_num=1`). The Petrushev and sphere schemes fix the hidden weights and biases independently of the seed. The supplied archives retain the mean of five repetitions of the same fit. In a new run, `mean_err_l2` holds the single error per configuration.
 
 **Saved results.** In [`data/`](code/L2Fitting/tanh/data/), replace `{m}` with `1`, `2` or `4`. Each archive contains the configuration, `seed_arr` and `mean_err_l2`. Rows of `mean_err_l2` follow `R_m_arr` and columns follow `neuron_num_arr`.
 
@@ -693,7 +693,7 @@ The new arrays, summaries, checkpoint and PNGs are in `$run/results_relu_qmc_com
 
 **Initialization and solver.** The hidden weights and biases form a uniform semicircle in 1D and a Fibonacci grid on the sphere in 2D. The script rescales each matrix row to a maximum absolute entry of 100, applies the same factor to the corresponding right-hand side and solves for the output weights with `scipy.linalg.lstsq` in double precision on the CPU.
 
-**Seeds and repetitions.** Each command-line run averages five repetitions of the same deterministic fit per radius and width. The seed counter starts at zero separately for each dimension. The script assigns consecutive NumPy and PyTorch seeds by increasing radius, then width, then repetition. Figure 17 uses seeds 0–139 and Figure 18 uses 0–179. The sphere initialization fixes the features independently of the seed.
+**Deterministic fits.** Figures 17 and 18 now use one solve per dimension, radius and width (`trial_num=1`). The sphere scheme fixes the hidden weights and biases independently of the seed. The supplied archives retain the means of five repetitions of the same fit. New runs store the single solve’s errors in `mean_err_l2` and `mean_err_h1`.
 
 **Saved results.** The [data directory](code/H1Fitting/data/) contains the rerun archives. Each stores the configuration, `seed_arr` and the mean errors `mean_err_l2` and `mean_err_h1`. The error arrays have one row per radius (`R_m_arr`) and one column per width (`neuron_num_arr`). The last axis of `seed_arr` indexes repetitions.
 

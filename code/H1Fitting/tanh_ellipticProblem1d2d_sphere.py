@@ -562,9 +562,9 @@ if __name__ == '__main__':
 
     if not args.plot_only:
         if args.dim in ('1', 'all'):
-            run_exp_1d(trial_num=5)
+            run_exp_1d()
         if args.dim in ('2', 'all'):
-            run_exp_2d(trial_num=5)
+            run_exp_2d()
     if args.plot_only or args.dim == 'all':
         plot_all()
     elif args.dim == '1':

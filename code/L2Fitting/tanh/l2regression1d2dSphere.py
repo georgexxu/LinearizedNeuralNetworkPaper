@@ -77,7 +77,7 @@ def npz_path_2d(m):
     return DATA_DIR / f'sphere_2d_sin_m_{m}_collocation.npz'
 
 
-def run_exp_1d(m, R_m_list=None, trial_num=5, base_seed=BASE_SEED):
+def run_exp_1d(m, R_m_list=None, trial_num=1, base_seed=BASE_SEED):
     """1D collocation / discrete ell^2 regression (sphere); saves npz."""
     R_m_list = list(R_m_list or R_M_LIST)
     Nx, order, Q = 1024, 5, 1024
@@ -153,7 +153,7 @@ def run_exp_1d(m, R_m_list=None, trial_num=5, base_seed=BASE_SEED):
     return out
 
 
-def run_exp_2d(m, R_m_list=None, trial_num=5, base_seed=BASE_SEED):
+def run_exp_2d(m, R_m_list=None, trial_num=1, base_seed=BASE_SEED):
     """2D collocation / discrete ell^2 regression (sphere); saves npz."""
     R_m_list = list(R_m_list or R_M_LIST)
     Nx, order = 50, 3

@@ -80,7 +80,7 @@ def npz_path_2d(m):
 
 
 def run_exp_1d(
-    m, R_m_list=None, trial_num=5, base_seed=BASE_SEED, radius=RADIUS_1D,
+    m, R_m_list=None, trial_num=1, base_seed=BASE_SEED, radius=RADIUS_1D,
 ):
     """1D collocation / discrete ell^2 regression (Petrushev); saves npz."""
     R_m_list = list(R_m_list or R_M_LIST)
@@ -162,7 +162,7 @@ def run_exp_1d(
 
 
 def run_exp_2d(
-    m, R_m_list=None, trial_num=5, base_seed=BASE_SEED, radius=RADIUS_2D,
+    m, R_m_list=None, trial_num=1, base_seed=BASE_SEED, radius=RADIUS_2D,
 ):
     """2D collocation / discrete ell^2 regression (Petrushev); saves npz."""
     R_m_list = list(R_m_list or R_M_LIST)

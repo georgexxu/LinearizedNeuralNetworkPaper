@@ -28,19 +28,77 @@ Paper numbering used below matches `reluk_numerical_paper/main.tex` §4:
 
 ## Repository layout
 
-```
-LinearizedNeuralNetworkPaper/
-├── code/
-│   ├── utils_quad_init.py   # models, quadrature / MC, weight init
-│   ├── L2Fitting/
-│   │   ├── tanh/            # §4.2 tanh L² experiments
-│   │   └── reluk/           # §4.1 ReLU^k L² experiments
-│   ├── H1Fitting/           # §4.1.4–5 Neumann and QMC, §4.2 tanh elliptic PDE
-│   └── Tables8_9/           # §4.2.3 tanh mass matrix condition numbers
-└── reluk_numerical_paper/   # paper source
-```
+### Experiment-to-directory mapping
 
-Jupyter notebooks next to the scripts are the original research / development code (exploratory implementations, intermediate runs, parameter studies). The standalone `.py` files are the consolidated reproduction path.
+| Paper results | Directory |
+|---|---|
+| Figures 1–5 | [`code/L2Fitting/reluk/`](code/L2Fitting/reluk/) |
+| Tables 1–5 | [`code/H1Fitting/`](code/H1Fitting/) |
+| Figures 6–8 | [`code/H1Fitting/`](code/H1Fitting/) |
+| Figures 9–16 | [`code/L2Fitting/tanh/`](code/L2Fitting/tanh/) |
+| Tables 8–9 | [`code/Tables8_9/`](code/Tables8_9/) |
+| Figures 17–18 | [`code/H1Fitting/`](code/H1Fitting/) |
+| Figure 21 | [`code/L2Fitting/tanh/`](code/L2Fitting/tanh/) |
+
+### Repository structure
+
+Use the standalone Python scripts to rerun the experiments. The Jupyter notebooks contain the original research code, intermediate runs and parameter studies. The tree shows the main scripts and folders and omits most individual data files.
+
+```text
+LinearizedNeuralNetworkPaper/
+├── README.md                                   # Reproduction instructions
+├── .gitignore
+├── code/
+│   ├── README.md                               # Numerical experiments
+│   ├── utils_quad_init.py                      # Shared quadrature and initialization
+│   ├── L2Fitting/
+│   │   ├── reluk/                              # ReLU^k experiments
+│   │   │   ├── L2minimization-nd.py            # Figure 1
+│   │   │   ├── l2regression-nd.py              # Figure 2
+│   │   │   ├── L2minimization_condition.py     # Figures 3–4
+│   │   │   ├── plot_L2_condition_numbers.py
+│   │   │   ├── run_figure5_original.py         # Figure 5
+│   │   │   ├── condition_number_relu/          # Figures 3–4 results
+│   │   │   ├── results_relu_L2/                # Figures 1–2 results and plotting scripts
+│   │   │   │   └── figure1/
+│   │   │   ├── results_relu_variational_ls/    # Figure 5 results
+│   │   │   └── *.ipynb
+│   │   └── tanh/                               # Tanh experiments
+│   │       ├── L2minimizationVariational1d2dRFM.py  # Figures 9–10
+│   │       ├── l2regression1d2dRFM.py          # Figures 11–12
+│   │       ├── l2regression1d2dPetrushev.py    # Figures 13–14
+│   │       ├── l2regression1d2dSphere.py       # Figures 15–16
+│   │       ├── run_figure21.py                 # Figure 21
+│   │       ├── data/                           # Saved results
+│   │       │   ├── backup_figure12_Nx50/       # Original Figure 12 results
+│   │       │   └── figure21/
+│   │       └── *.ipynb
+│   ├── H1Fitting/                              # PDE experiments
+│   │   ├── neumannProblem_relu_tables.py       # Tables 1–5
+│   │   ├── neumannProblem_relu_condition.py    # Figure 6
+│   │   ├── neumannProblem3d_QMC_compare.py     # Figure 7
+│   │   ├── neumannProblem5d_QMC_compare.py     # Figure 8
+│   │   ├── tanh_ellipticProblem1d2d_sphere.py  # Figures 17–18
+│   │   ├── plot_neumann_condition_numbers.py
+│   │   ├── plot_qmc_compare.py
+│   │   ├── condition_number_neumann/           # Figure 6 results
+│   │   ├── results_relu/
+│   │   ├── results_relu_qmc_compare/           # Figures 7–8 results
+│   │   ├── data/                               # Figures 17–18 results
+│   │   └── *.ipynb
+│   └── Tables8_9/                              # Tanh mass matrix condition numbers
+│       ├── run_sweep.py
+│       └── run_xoclin_k/                       # Saved parameter sweep
+│           ├── comparison.csv
+│           ├── trials.csv
+│           ├── scores.csv
+│           └── matrices_and_features.npz
+└── reluk_numerical_paper/                      # Manuscript
+    ├── main.tex
+    ├── main.bbl
+    ├── reference.bib
+    └── figure/                                 # Paper figures
+```
 
 ---
 
